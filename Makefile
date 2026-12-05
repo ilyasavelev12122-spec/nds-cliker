@@ -1,7 +1,9 @@
-# Makefile для NDS
+# Makefile для NDS (упрощенный)
+TARGET := nds-clicker
 BUILD := build
 SOURCES := source
 INCLUDES := include
+DATA := data
 
 ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM in your environment.")
@@ -9,14 +11,9 @@ endif
 
 include $(DEVKITARM)/ds_rules
 
-TARGET := nds-clicker
-BUILD := build
-SOURCES := source
-INCLUDES := include
-
 CFLAGS := -g -Wall -O2 -march=armv5te -mtune=arm946e-s
 CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
-LDFLAGS := -specs=ds_arm9.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+LDFLAGS := -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
 LIBS := -lnds9
 LIBDIRS := $(LIBNDS)
@@ -28,11 +25,9 @@ export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
 export DEPSDIR := $(CURDIR)/$(BUILD)
 
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-CPPFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
-SFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
 
 export OFILES_BIN := $(addsuffix .o,$(BINFILES))
-export OFILES_SRC := $(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(SFILES:.s=.o)
+export OFILES_SRC := $(CFILES:.c=.o)
 export OFILES := $(OFILES_BIN) $(OFILES_SRC)
 export HFILES := $(addsuffix .h,$(subst .,_,$(BINFILES)))
 
